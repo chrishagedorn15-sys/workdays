@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Work days</title>
-<meta name="theme-color" content="#d8d8d4">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111722" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,115 +13,179 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Work days">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--mute:light-dark(#5d5d58,#a9a9a3);--plane:light-dark(#d8d8d4,#2b2b29);--line:light-dark(#c4c4bf,#3a3a37);--hi:#ffe600;--hiInk:#111;
---worked:#2e9e5b;--late:#d9a000;--early:#e8692c;--off:#8d9399;--sick:#d64545;--vac:#2f6fd6;--hol:#8a4fd1}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f9,#0b0f16);
+--surface:light-dark(#ffffff,#111722);
+--sunken:light-dark(#f1f4f8,#182030);
+--ink:light-dark(#0f172a,#e7ebf2);
+--mute:light-dark(#5b6678,#97a3b6);
+--faint:light-dark(#8a94a6,#6b7689);
+--line:light-dark(#e3e8ef,#232c3b);
+--line2:light-dark(#cfd6e0,#33405a);
+--accent:light-dark(#2457d6,#6c9cff);
+--accentInk:light-dark(#ffffff,#0b1020);
+--accentSoft:light-dark(#e9effd,#16233f);
+--shadow:light-dark(0 1px 2px rgb(15 23 42/.05),0 1px 2px rgb(0 0 0/.4));
+--worked:light-dark(#15803d,#3fbf6f);--late:light-dark(#b7791f,#e0b04a);--early:light-dark(#c2410c,#f08a4b);--off:light-dark(#64748b,#93a0b4);
+--sick:light-dark(#c62828,#f06a6a);--vac:light-dark(#2457d6,#6c9cff);--hol:light-dark(#7c3aed,#ad8cff);
+--r:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+.eyebrow{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.btn{min-height:44px;border-radius:10px;padding:0 16px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:var(--surface);transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
+.btn.primary:hover{filter:brightness(1.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* App bar */
+.appbar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;padding-top:env(safe-area-inset-top)}
+.appbar .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:16px;height:16px;color:var(--accentInk)}
+h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.appbar .sub{margin-left:auto;font-size:13px;color:var(--mute)}
+
+main{display:grid;gap:16px;padding-top:16px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+/* Today */
+.today{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.now{color:var(--mute);margin:0 0 16px;font-size:14px}
+.now b{color:var(--ink);font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{min-height:64px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line2);font-weight:600;font-size:13.5px;line-height:1.2;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,box-shadow .15s}
+.quick button:hover{background:var(--sunken)}
+.quick button i{width:10px;height:10px;border-radius:50%;display:block}
+.quick button.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:inset 0 0 0 1px var(--accent)}
+.quick .more{grid-column:1/-1;min-height:44px;flex-direction:row;font-size:14px;color:var(--mute);background:var(--sunken);border-color:transparent}
+.quick .more:hover{color:var(--ink)}
+#msg{margin:12px 0 0;font-size:13px;color:var(--mute);min-height:1.5em}
+#msg:not(:empty)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--worked);margin-right:8px;vertical-align:middle}
+
+/* Month */
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px;gap:12px}
+.monthbar h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.nav{display:flex;gap:6px}
+.nav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line2);background:var(--surface);display:grid;place-items:center;color:var(--mute)}
+.nav button:hover{background:var(--sunken);color:var(--ink)}
+.nav button svg{width:16px;height:16px}
+.nav .t{width:auto;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{margin-bottom:6px}
+.dow span{text-align:center;font-size:11px;color:var(--faint);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.grid button{--c:transparent;aspect-ratio:1/1.08;border-radius:10px;background:var(--sunken);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;position:relative;border:1px solid transparent;transition:border-color .15s}
+.grid button:hover{border-color:var(--line2)}
+.grid button .n{font-weight:600;font-size:14px;line-height:1;font-variant-numeric:tabular-nums}
+.grid button .s{font-size:10.5px;line-height:1.1;margin-top:4px;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
+.grid button.has{background:color-mix(in srgb,var(--c) 13%,var(--surface));border-color:color-mix(in srgb,var(--c) 28%,transparent)}
+.grid button.has::after{content:"";position:absolute;left:22%;right:22%;bottom:4px;height:3px;border-radius:2px;background:var(--c)}
+.grid button.has .s{margin-bottom:4px}
+.grid button.istoday{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.grid button.istoday .n{color:var(--accent)}
+.grid .blank{background:none}
+.monthsum{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+.monthsum b{color:var(--ink);font-weight:600}
+
+/* Year */
+.year h2{margin:4px 0 0;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.year .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+.year .big div{font-size:12.5px;color:var(--mute);background:var(--sunken);border-radius:var(--r);padding:12px 14px}
+.year .big b{display:block;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;align-items:center;gap:12px;font-size:13.5px}
+.bar span:first-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.bar span i{width:8px;height:8px;border-radius:2px;flex:none}
+.bar .tr{height:8px;background:var(--sunken);border-radius:4px;overflow:hidden}
+.bar .f{height:100%;border-radius:4px;transition:width .3s}
+.bar .c{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Backup */
+.backup{display:grid;gap:14px}
+.backup h2{margin:4px 0 0;font-size:16px;font-weight:650}
+.note{font-size:13.5px;color:var(--mute);margin:0}
+.bk{display:flex;gap:8px;flex-wrap:wrap}
+.bk button{flex:1 1 11em}
+.foot{text-align:center;font-size:12px;color:var(--faint);margin:4px 0 0}
+
+/* Day sheet */
+.scrim{position:fixed;inset:0;background:rgb(8 12 20/.5);z-index:5;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.scrim.open{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto;transform:translateY(105%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s;max-height:92vh;overflow:auto;box-shadow:0 -12px 40px rgb(8 12 20/.22);border:1px solid var(--line);border-bottom:0}
+.sheet.open{transform:none;visibility:visible}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 14px}
+.sheet h3{margin:4px 0 16px;font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.01em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:46px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-weight:550;font-size:14px;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left;transition:background .15s,border-color .15s}
+.opts button:hover{background:var(--sunken)}
+.opts button i{width:10px;height:10px;border-radius:50%;flex:none}
+.opts button.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+label{font-size:13px;color:var(--mute);font-weight:550;display:block}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);margin-top:6px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{min-height:72px;resize:vertical}
+.hrs{font-size:13px;color:var(--mute);margin:8px 0 14px;min-height:1.5em;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.acts button{min-height:46px}
+.save{min-width:7.5em}
+.clear{color:var(--sick);margin-right:auto}
 </style>
 </head>
 <body>
 
-<style>
-header{background:var(--plane)}
-header .wrap{padding-top:20px;padding-bottom:20px}
-h1{margin:0;font-size:15px;font-weight:700;color:var(--mute)}
-.today{font-size:34px;line-height:1.05;font-weight:800;margin:4px 0 4px}
-.now{color:var(--mute);margin:0 0 14px}
-.now b{color:var(--ink)}
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.quick button{min-height:56px;border-radius:12px;background:var(--bg);font-weight:700;font-size:15px;line-height:1.15;padding:6px 4px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.quick button i{width:12px;height:12px;border-radius:50%;display:block}
-.quick button.on{border-color:var(--ink)}
-.quick .more{background:var(--ink);color:var(--bg)}
-#msg{margin:10px 0 0;font-size:14px;color:var(--mute);min-height:1.4em}
-</style>
-<header><div class="wrap">
+<header class="appbar"><div class="wrap">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3M5.5 10l1.7 1.6L10.5 8.5"/></svg></span>
   <h1>Work days</h1>
-  <p class="today" id="todayLabel">Today</p>
-  <p class="now" id="todayNow">Tap how today went.</p>
-  <div class="quick" id="quick"></div>
-  <p id="msg"></p>
+  <span class="sub">Attendance log</span>
 </div></header>
 
-<style>
-.monthbar{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
-.monthbar h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
-.nav{display:flex;gap:6px}
-.nav button{width:44px;height:44px;border-radius:50%;background:var(--plane);font-size:22px;font-weight:700}
-.nav .t{width:auto;border-radius:22px;padding:0 14px;font-size:15px}
-.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.dow span{text-align:center;font-size:13px;color:var(--mute);font-weight:600}
-.grid button{aspect-ratio:1/1.15;border-radius:10px;background:var(--plane);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;position:relative}
-.grid button .n{font-weight:700;font-size:16px;line-height:1}
-.grid button .s{font-size:13px;line-height:1.1;margin-top:3px;font-weight:600}
-.grid button.has{color:#fff}
-.grid button.has.late{color:#111}
-.grid button.istoday{outline:3px solid var(--hi);outline-offset:1px}
-.grid .blank{background:none}
-.monthsum{margin:12px 0 0;color:var(--mute);font-size:15px}
-.monthsum b{color:var(--ink)}
-</style>
 <main class="wrap">
-  <div class="monthbar">
-    <h2 id="monthLabel">Month</h2>
-    <div class="nav"><button id="prev" aria-label="Previous month">‹</button><button class="t" id="goToday">Today</button><button id="next" aria-label="Next month">›</button></div>
-  </div>
-  <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-  <div class="grid" id="grid"></div>
-  <p class="monthsum" id="monthSum"></p>
-
-<style>
-.year{margin-top:30px;border-top:2px solid var(--ink);padding-top:16px}
-.year h2{margin:0 0 4px;font-size:22px;font-weight:800}
-.year .big{display:flex;gap:24px;margin:8px 0 16px;flex-wrap:wrap}
-.year .big div{font-size:14px;color:var(--mute)}
-.year .big b{display:block;font-size:32px;line-height:1.1;color:var(--ink)}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;align-items:center;gap:8px;font-size:15px}
-.bar .tr{height:14px;background:var(--plane);border-radius:7px;overflow:hidden}
-.bar .f{height:100%;border-radius:7px}
-.bar .c{text-align:right;font-weight:700}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
-.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.bk button{min-height:48px;border-radius:12px;background:var(--plane);font-weight:700;padding:0 16px;flex:1 1 10em}
-</style>
-  <section class="year">
-    <h2 id="yearLabel">This year</h2>
-    <div class="big"><div><b id="yDays">0</b>days worked</div><div><b id="yHours">0</b>hours logged</div><div><b id="yMissed">0</b>days off or sick</div></div>
-    <div class="bars" id="bars"></div>
-    <p class="note" id="saveNote">Everything is saved only on this phone. Make a backup now and then so you don't lose it if the phone is reset or replaced.</p>
-    <div class="bk"><button id="backupBtn">Save backup file</button><button id="restoreBtn">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+  <section class="card" aria-labelledby="todayLabel">
+    <p class="eyebrow">Today</p>
+    <p class="today" id="todayLabel">Today</p>
+    <p class="now" id="todayNow">Tap how today went.</p>
+    <div class="quick" id="quick"></div>
+    <p id="msg" role="status"></p>
   </section>
+
+  <section class="card" aria-labelledby="monthLabel">
+    <div class="monthbar">
+      <h2 id="monthLabel">Month</h2>
+      <div class="nav">
+        <button id="prev" aria-label="Previous month"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+        <button class="t" id="goToday">Today</button>
+        <button id="next" aria-label="Next month"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      </div>
+    </div>
+    <div class="dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="grid" id="grid"></div>
+    <p class="monthsum" id="monthSum"></p>
+  </section>
+
+  <section class="card year" aria-labelledby="yearLabel">
+    <p class="eyebrow">Year to date</p>
+    <h2 id="yearLabel">This year</h2>
+    <div class="big"><div><b id="yDays">0</b>Days worked</div><div><b id="yHours">0</b>Hours logged</div><div><b id="yMissed">0</b>Off or sick</div></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="card backup" aria-labelledby="bkTitle">
+    <div><p class="eyebrow">Your data</p><h2 id="bkTitle">Backup &amp; restore</h2></div>
+    <p class="note" id="saveNote">Everything is stored only on this device. Save a backup now and then so nothing is lost if the phone is reset or replaced.</p>
+    <div class="bk"><button class="btn primary" id="backupBtn">Save backup file</button><button class="btn" id="restoreBtn">Restore backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+  </section>
+  <p class="foot">Stored privately on this device · Works offline</p>
 </main>
 
-<style>
-.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:5}
-.scrim.open{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;transform:translateY(110%);transition:transform .2s;max-height:92vh;overflow:auto;box-shadow:0 -8px 30px rgb(0 0 0/.25)}
-.sheet.open{transform:none}
-.sheet h3{margin:0 0 12px;font-size:24px;font-weight:800;line-height:1.1}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.opts button{min-height:52px;border-radius:12px;background:var(--plane);font-weight:700;display:flex;align-items:center;gap:10px;padding:0 14px;border:3px solid transparent;text-align:left}
-.opts button i{width:16px;height:16px;border-radius:50%;flex:none}
-.opts button.on{border-color:var(--ink);background:var(--bg)}
-.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-label{font-size:14px;color:var(--mute);font-weight:600;display:block}
-input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px;min-height:48px}
-textarea{min-height:64px;resize:vertical}
-.hrs{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:1.4em}
-.acts{display:flex;gap:8px;margin-top:16px}
-.acts button{min-height:52px;border-radius:12px;font-weight:800;padding:0 16px}
-.save{flex:1;background:var(--hi);color:var(--hiInk)}
-.clear{background:var(--plane)}
-.cancel{background:var(--plane)}
-</style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <p class="eyebrow">Edit day</p>
   <h3 id="sheetTitle">Day</h3>
   <div class="opts" id="opts"></div>
   <div class="times">
@@ -129,8 +194,8 @@ textarea{min-height:64px;resize:vertical}
   </div>
   <p class="hrs" id="hrs"></p>
   <label for="memo">Note</label>
-  <textarea id="memo" placeholder="Optional — e.g. left at 2 for appointment"></textarea>
-  <div class="acts"><button class="clear" id="clearBtn">Clear day</button><button class="cancel" id="cancelBtn">Cancel</button><button class="save" id="saveBtn">Save</button></div>
+  <textarea id="memo" placeholder="Optional, e.g. left at 2 for an appointment"></textarea>
+  <div class="acts"><button class="btn clear" id="clearBtn">Clear day</button><button class="btn" id="cancelBtn">Cancel</button><button class="btn primary save" id="saveBtn">Save</button></div>
 </div>
 
 <script>
@@ -167,12 +232,12 @@ function renderToday(){
   $("todayLabel").textContent=d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
   const r=days[TK];
   if(r&&r.status){const s=SK[r.status];const x=[];if(r.tin)x.push(t12(r.tin)+" – "+(r.tout?t12(r.tout):"…"));
-    $("todayNow").innerHTML="";const b=document.createElement("b");b.textContent=s.l;$("todayNow").append("Marked: ",b,x.length?" · "+x[0]:"");}
+    $("todayNow").innerHTML="";const b=document.createElement("b");b.textContent=s.l;$("todayNow").append("Logged as ",b,x.length?" · "+x[0]:"");}
   else $("todayNow").textContent="Tap how today went.";
   const q=["worked","late","early","off"];
   $("quick").innerHTML=q.map(k=>`<button data-q="${k}" class="${r&&r.status===k?"on":""}"><i style="background:${col(k)}"></i>${SK[k].q||SK[k].l}</button>`).join("")+"";
   // replace the 4th with "More…" ? keep off, add more row
-  $("quick").innerHTML+=`<button class="more" data-more="1" style="grid-column:1/-1;min-height:48px;flex-direction:row">Sick, vacation, times or a note…</button>`;
+  $("quick").innerHTML+=`<button class="more" data-more="1">Sick, vacation, times or a note…</button>`;
 }
 
 function renderMonth(){
@@ -181,7 +246,7 @@ function renderMonth(){
   const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   let h="";for(let i=0;i<first;i++)h+=`<span class="blank"></span>`;
   for(let d=1;d<=n;d++){const k=key(y,m,d),r=days[k],s=r&&SK[r.status];
-    h+=`<button data-d="${k}" class="${s?"has "+s.k:""} ${k===TK?"istoday":""}" ${s?`style="background:${col(s.k)}"`:""} aria-label="${MN[m]} ${d}${s?", "+s.l:""}"><span class="n">${d}</span>${s?`<span class="s">${s.s}</span>`:""}</button>`;}
+    h+=`<button data-d="${k}" class="${s?"has "+s.k:""} ${k===TK?"istoday":""}" ${s?`style="--c:${col(s.k)}"`:""} aria-label="${MN[m]} ${d}${s?", "+s.l:""}"><span class="n">${d}</span>${s?`<span class="s">${s.s}</span>`:""}</button>`;}
   $("grid").innerHTML=h;
   const c={},pre=`${y}-${pad(m+1)}-`;let hr=0;
   for(const k in days)if(k.startsWith(pre)){const r=days[k];c[r.status]=(c[r.status]||0)+1;hr+=hours(r)}
@@ -197,7 +262,7 @@ function renderYear(){
   $("yHours").textContent=fmtH(hr);
   $("yMissed").textContent=(c.off||0)+(c.sick||0);
   const max=Math.max(1,...S.map(s=>c[s.k]||0));
-  $("bars").innerHTML=S.map(s=>`<div class="bar"><span>${s.l}</span><div class="tr"><div class="f" style="width:${(c[s.k]||0)/max*100}%;background:${col(s.k)}"></div></div><span class="c">${c[s.k]||0}</span></div>`).join("");
+  $("bars").innerHTML=S.map(s=>`<div class="bar"><span><i style="background:${col(s.k)}"></i>${s.l}</span><div class="tr"><div class="f" style="width:${(c[s.k]||0)/max*100}%;background:${col(s.k)}"></div></div><span class="c">${c[s.k]||0}</span></div>`).join("");
 }
 const renderAll=()=>{renderToday();renderMonth();renderYear()};
 
@@ -213,7 +278,7 @@ function fillSheet(){
   $("tin").value=draft.tin;$("tout").value=draft.tout;$("memo").value=draft.note;showHrs();
 }
 function showHrs(){const h=hours(draft);$("hrs").textContent=h?`${fmtH(h)} hours`:""}
-function closeSheet(){open=null;draft=null;$("scrim").classList.remove("open");$("sheet").classList.remove("open")}
+function closeSheet(){const k=open;open=null;draft=null;$("scrim").classList.remove("open");$("sheet").classList.remove("open");if(k)setTimeout(()=>(document.querySelector(`#grid button[data-d="${k}"]`)||$("quick").querySelector(".more"))?.focus(),0)}
 
 function persist(){try{localStorage.setItem(LS,JSON.stringify(days));return true}catch(e){msg("Couldn't save — your phone's storage may be full or blocked.");return false}}
 async function save(k,r){
