@@ -26,7 +26,7 @@
 --accentInk:light-dark(#ffffff,#0b1020);
 --accentSoft:light-dark(#e9effd,#16233f);
 --shadow:light-dark(0 1px 2px rgb(15 23 42/.05),0 1px 2px rgb(0 0 0/.4));
---worked:light-dark(#15803d,#3fbf6f);--late:light-dark(#b7791f,#e0b04a);--early:light-dark(#c2410c,#f08a4b);--off:light-dark(#64748b,#93a0b4);
+--worked:light-dark(#15803d,#3fbf6f);--late:light-dark(#b7791f,#e0b04a);--early:light-dark(#c2410c,#f08a4b);--ot:light-dark(#0f766e,#2dd4bf);--off:light-dark(#64748b,#93a0b4);
 --sick:light-dark(#c62828,#f06a6a);--vac:light-dark(#2457d6,#6c9cff);--hol:light-dark(#7c3aed,#ad8cff);
 --r:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -171,7 +171,7 @@ textarea{min-height:72px;resize:vertical}
   <section class="card year" aria-labelledby="yearLabel">
     <p class="eyebrow">Year to date</p>
     <h2 id="yearLabel">This year</h2>
-    <div class="big"><div><b id="yDays">0</b>Days worked</div><div><b id="yHours">0</b>Hours logged</div><div><b id="yMissed">0</b>Off or sick</div></div>
+    <div class="big"><div><b id="yDays">0</b>Days worked</div><div><b id="yHours">0</b>Hours logged</div><div><b id="yOT">0</b>Overtime days</div></div>
     <div class="bars" id="bars"></div>
   </section>
 
@@ -204,11 +204,13 @@ const S=[
  {k:"worked",l:"Worked",s:"✓"},
  {k:"late",l:"Came in late",q:"Late",s:"Late"},
  {k:"early",l:"Left early",s:"Early"},
- {k:"off",l:"Day off",s:"Off"},
+ {k:"ot",l:"Overtime",s:"OT"},
  {k:"sick",l:"Sick",s:"Sick"},
  {k:"vac",l:"Vacation",s:"Vac"},
  {k:"hol",l:"Holiday",s:"Hol"}];
-const SK=Object.fromEntries(S.map(x=>[x.k,x]));
+// "Day off" was removed; kept only so days saved before still show up.
+const OLD=[{k:"off",l:"Day off",s:"Off"}];
+const SK=Object.fromEntries([...S,...OLD].map(x=>[x.k,x]));
 const col=k=>`var(--${k})`;
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,"0");
@@ -234,9 +236,8 @@ function renderToday(){
   if(r&&r.status){const s=SK[r.status];const x=[];if(r.tin)x.push(t12(r.tin)+" – "+(r.tout?t12(r.tout):"…"));
     $("todayNow").innerHTML="";const b=document.createElement("b");b.textContent=s.l;$("todayNow").append("Logged as ",b,x.length?" · "+x[0]:"");}
   else $("todayNow").textContent="Tap how today went.";
-  const q=["worked","late","early","off"];
+  const q=["worked","late","early","ot"];
   $("quick").innerHTML=q.map(k=>`<button data-q="${k}" class="${r&&r.status===k?"on":""}"><i style="background:${col(k)}"></i>${SK[k].q||SK[k].l}</button>`).join("")+"";
-  // replace the 4th with "More…" ? keep off, add more row
   $("quick").innerHTML+=`<button class="more" data-more="1">Sick, vacation, times or a note…</button>`;
 }
 
@@ -258,9 +259,9 @@ function renderYear(){
   const y=view.y,pre=y+"-",c={};let hr=0;
   for(const k in days)if(k.startsWith(pre)){const r=days[k];c[r.status]=(c[r.status]||0)+1;hr+=hours(r)}
   $("yearLabel").textContent=`${y} so far`;
-  $("yDays").textContent=(c.worked||0)+(c.late||0)+(c.early||0);
+  $("yDays").textContent=(c.worked||0)+(c.late||0)+(c.early||0)+(c.ot||0);
   $("yHours").textContent=fmtH(hr);
-  $("yMissed").textContent=(c.off||0)+(c.sick||0);
+  $("yOT").textContent=c.ot||0;
   const max=Math.max(1,...S.map(s=>c[s.k]||0));
   $("bars").innerHTML=S.map(s=>`<div class="bar"><span><i style="background:${col(s.k)}"></i>${s.l}</span><div class="tr"><div class="f" style="width:${(c[s.k]||0)/max*100}%;background:${col(s.k)}"></div></div><span class="c">${c[s.k]||0}</span></div>`).join("");
 }
